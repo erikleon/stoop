@@ -1,0 +1,13 @@
+# Local development secrets for `vite dev` (read via the Cloudflare platform proxy).
+# Copy to `.dev.vars` (gitignored) and fill in. Never commit real values.
+
+# Random 32+ byte secret. Generate with: openssl rand -base64 33
+AUTH_SECRET="dev-only-change-me-aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+# Google OAuth client (type: Web application).
+# Authorized redirect URI for local dev: http://localhost:5173/auth/callback/google
+AUTH_GOOGLE_ID="your-client-id.apps.googleusercontent.com"
+AUTH_GOOGLE_SECRET="your-client-secret"
+
+# Comma-separated emails auto-promoted to admin+approved on first login (bootstrap).
+BOOTSTRAP_ADMINS="you@gmail.com"

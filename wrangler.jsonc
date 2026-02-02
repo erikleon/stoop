@@ -1,0 +1,25 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "block-site",
+	"compatibility_date": "2026-06-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"pages_build_output_dir": ".svelte-kit/cloudflare",
+	"observability": { "enabled": true },
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "block-site-db",
+			// Replace with the id printed by `wrangler d1 create block-site-db`
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	"vars": {
+		// The Google Group address that legitimate archive mail must come from.
+		"GROUP_ADDRESS": "your-group@googlegroups.com",
+		// Public origin, used for auth callback URLs in production.
+		"ORIGIN": "https://example.org"
+	}
+	// Secrets (set via `wrangler secret put` or the dashboard, never in this file):
+	//   AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET
+}
