@@ -1,9 +1,9 @@
 # The Block — neighborhood website
 
-A small, private website for a residential block: sign in with Google, gated by
-admin approval, with **event pages** (block parties & organizing) and a
-**searchable archive** of the neighborhood Google Group — both the historical
-backlog and new posts going forward.
+A small, private website for a residential block: sign in (Google **or** an
+emailed magic link), gated by admin approval, with **event pages** (block parties
+& organizing) and a **searchable archive** of the neighborhood Google Group —
+both the historical backlog and new posts going forward.
 
 Built to be cheap and simple to run: it fits entirely within Cloudflare's free
 tiers, so the only recurring cost is a domain (~$10/yr, needed for email ingest).
@@ -12,16 +12,27 @@ tiers, so the only recurring cost is a domain (~$10/yr, needed for email ingest)
 
 - **SvelteKit** on **Cloudflare Pages** (app + server)
 - **Cloudflare D1** (SQLite) with **FTS5** full-text search
-- **Auth.js** — Sign in with Google (OAuth)
+- **Auth.js** — Sign in with Google (OAuth) **or** an emailed magic link
+- **Resend** — sends the magic-link emails (free tier; only used for sign-in)
 - **Cloudflare Email Worker** — ingests new group posts into the archive
 - A Node script imports the historical `.mbox` export
 
 ## How access works
 
 Consumer Google Groups have **no membership API**, so "log in with the group"
-means: sign in with Google → you land in a **pending** state → an **admin
-approves** you. The whole site is behind this gate; there are no public pages
-except the login screen.
+means: prove you own an email address → you land in a **pending** state → an
+**admin approves** you. The whole site is behind this gate; there are no public
+pages except the login screen.
+
+Two ways to prove email ownership, so non-Gmail neighbors aren't locked out:
+
+- **Sign in with Google** (OAuth) — for anyone with a Google account.
+- **Email magic link** — enter any email, get a one-time sign-in link. Works for
+  Yahoo, iCloud, Comcast, work addresses, anything. Links are single-use, expire
+  in 15 minutes, and only their hash is stored.
+
+Both paths resolve to the **same member record** (keyed by email), so a neighbor
+gets the same identity and approval regardless of how they sign in.
 
 Roles (hierarchy: admin ⊇ host ⊇ user):
 
@@ -63,7 +74,18 @@ Credentials → **Create OAuth client ID** (type: *Web application*). Add
 
 Configure the OAuth consent screen (External, just needs name + your email).
 
-### 3. App secrets & vars
+### 3. Email magic link (Resend)
+For neighbors without a Google account. Create a free [Resend](https://resend.com)
+account, **verify your domain** (add the DKIM/SPF DNS records it gives you — same
+domain you added to Cloudflare), and create an API key. Then set `MAIL_FROM` in
+`wrangler.jsonc` → `vars` to a from-address on that domain, e.g.
+`"The Block <login@your-domain>"`. The API key is set as a secret in the next step.
+
+> Skipping this just disables the magic-link path; Google sign-in still works.
+> In local dev with no key set, the sign-in link is printed to the dev-server
+> console instead of emailed.
+
+### 4. App secrets & vars
 Set `ORIGIN` and `GROUP_ADDRESS` in `wrangler.jsonc` → `vars`. Then create the
 Pages project (first deploy) and set secrets:
 
@@ -74,12 +96,13 @@ npm run deploy        # builds + creates/deploys the Pages project
 npx wrangler pages secret put AUTH_SECRET          # openssl rand -base64 33
 npx wrangler pages secret put AUTH_GOOGLE_ID
 npx wrangler pages secret put AUTH_GOOGLE_SECRET
+npx wrangler pages secret put RESEND_API_KEY       # for magic-link emails
 npx wrangler pages secret put BOOTSTRAP_ADMINS     # your email → instant admin
 ```
 Redeploy if needed (`npm run deploy`). Sign in once with a `BOOTSTRAP_ADMINS`
 email and you'll be an approved admin.
 
-### 4. Import the listserv history
+### 5. Import the listserv history
 1. As a group manager, export via **Google Takeout** → *Groups* → download the
    `.mbox`. (For large/flaky exports, the
    [`google-group-crawler`](https://github.com/icy/google-group-crawler) is a
@@ -92,7 +115,7 @@ email and you'll be an approved admin.
    Re-running is safe — messages dedupe on Message-ID. Then approve neighbors in
    bulk from `/admin`.
 
-### 5. Live ingest of new posts
+### 6. Live ingest of new posts
 1. In Cloudflare → your domain → **Email Routing**, enable it and create a custom
    address, e.g. `archive@your-domain`.
 2. Deploy the ingest Worker:
@@ -130,6 +153,11 @@ Optionally load sample data: `node scripts/import-mbox.mjs data/sample.mbox --se
 ## Security notes
 - Entire site is behind auth + approval; membership status is re-checked from the
   DB on every request, so approve/suspend takes effect immediately.
+- **Magic-link sign-in** stores only a SHA-256 hash of each token (never the raw
+  value), expires links in 15 minutes, and redeems them atomically (single-use).
+  A confirm step blocks email scanners from silently consuming a link, and
+  requests are rate-limited and enumeration-safe (same response for any address).
+  Both sign-in methods mint the same JWT session and hit the same approval gate.
 - **Archived email HTML is untrusted** → sanitized server-side with a strict
   allowlist (`shared/sanitize.js`); threads render plain text by default.
 - **Email ingest** requires List-ID match + DKIM/SPF pass before storing anything.

@@ -11,3 +11,9 @@ AUTH_GOOGLE_SECRET="your-client-secret"
 
 # Comma-separated emails auto-promoted to admin+approved on first login (bootstrap).
 BOOTSTRAP_ADMINS="you@gmail.com"
+
+# Email magic-link sign-in (for members without a Google account).
+# Leave RESEND_API_KEY unset in local dev: the sign-in link is printed to the
+# server console instead of being emailed, so you can test without an account.
+# RESEND_API_KEY="re_..."
+# MAIL_FROM="The Block <login@your-domain>"
