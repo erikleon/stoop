@@ -15,6 +15,10 @@ declare global {
 				AUTH_GOOGLE_ID: string;
 				AUTH_GOOGLE_SECRET: string;
 				BOOTSTRAP_ADMINS?: string;
+				/** Resend API key for magic-link emails (optional; logs link locally if unset). */
+				RESEND_API_KEY?: string;
+				/** From address for magic-link emails, e.g. "The Block <login@yourdomain>". */
+				MAIL_FROM?: string;
 			};
 			cf: CfProperties;
 			ctx: ExecutionContext;

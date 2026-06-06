@@ -4,7 +4,7 @@ import { authHandle } from '$lib/server/auth';
 import { getUserByEmail } from '$lib/server/db';
 
 // Routes reachable without an approved account.
-const PUBLIC = [/^\/login$/, /^\/auth\//, /^\/favicon\./];
+const PUBLIC = [/^\/login(\/|$)/, /^\/auth\//, /^\/favicon\./];
 
 /**
  * Resolve the signed-in member fresh from D1 on every request (so approval and

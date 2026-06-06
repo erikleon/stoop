@@ -1,21 +1,25 @@
 import { SvelteKitAuth } from '@auth/sveltekit';
 import Google from '@auth/sveltekit/providers/google';
+import Credentials from '@auth/sveltekit/providers/credentials';
 import { redirect, error, type RequestEvent } from '@sveltejs/kit';
 import { hasRole, type Role, type Status, type User } from '$lib/types';
+import { consumeLoginToken } from '$lib/server/tokens';
 
 /** The subset of the member record we keep on `event.locals.user`. */
 export type SessionUser = User;
 
 /**
- * Insert or update a member from their Google profile.
+ * Insert or update a member, keyed on email so the same row serves both sign-in
+ * methods (Google OAuth and magic link) and allowlist-seeded rows.
  *
- * Keyed on email so that allowlist-seeded rows (email present, google_sub null)
- * get their google_sub attached on first login instead of producing a duplicate.
- * Brand-new members are created as ('user','pending'). Emails listed in
- * BOOTSTRAP_ADMINS are force-promoted to ('admin','approved') to solve the
- * first-admin chicken-and-egg.
+ * Keying on email means an allowlist-seeded row (email present, google_sub null)
+ * gets its google_sub attached on first Google login instead of producing a
+ * duplicate; a magic-link member simply leaves google_sub null. Brand-new
+ * members are created as ('user','pending'). Emails listed in BOOTSTRAP_ADMINS
+ * are force-promoted to ('admin','approved') to solve the first-admin
+ * chicken-and-egg.
  */
-async function upsertUserFromGoogle(
+async function upsertMember(
 	db: D1Database,
 	bootstrapAdmins: Set<string>,
 	profile: { sub?: string | null; email?: string | null; name?: string | null; picture?: string | null }
@@ -72,16 +76,36 @@ export const { handle: authHandle, signIn, signOut } = SvelteKitAuth(async (even
 				clientSecret: env.AUTH_GOOGLE_SECRET,
 				// Force account chooser + refresh consent; only need basic profile.
 				authorization: { params: { prompt: 'select_account' } }
+			}),
+			// Magic-link sign-in for members without a Google account. The raw
+			// token (from the emailed link) is redeemed here, atomically and once;
+			// a valid token is proof of email ownership, so we upsert and admit.
+			Credentials({
+				id: 'email-link',
+				name: 'Email link',
+				credentials: { token: {} },
+				async authorize(creds) {
+					const raw = typeof creds?.token === 'string' ? creds.token : '';
+					const email = await consumeLoginToken(env.DB, raw);
+					if (!email) return null;
+					await upsertMember(env.DB, bootstrapAdmins, { email });
+					return { id: email, email };
+				}
 			})
 		],
 		callbacks: {
-			async signIn({ profile }) {
-				if (!profile?.email) return false;
-				await upsertUserFromGoogle(env.DB, bootstrapAdmins, profile);
-				return true; // everyone may authenticate; access is gated by status downstream
+			async signIn({ account, profile, user }) {
+				if (account?.provider === 'google') {
+					if (!profile?.email) return false;
+					await upsertMember(env.DB, bootstrapAdmins, profile);
+					return true; // everyone may authenticate; access is gated by status downstream
+				}
+				// Magic link: authorize() already validated the token and upserted.
+				return !!user?.email;
 			},
-			async jwt({ token, profile }) {
-				if (profile?.email) token.email = profile.email.toLowerCase();
+			async jwt({ token, profile, user }) {
+				const email = profile?.email ?? user?.email;
+				if (email) token.email = email.toLowerCase();
 				return token;
 			},
 			async session({ session, token }) {
