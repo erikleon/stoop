@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { fmtDate } from '$lib/format';
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 	let u = $derived(data.user);
 	const roleLabel: Record<string, string> = { admin: 'Admin', host: 'Host', user: 'Member' };
 </script>
 
-<svelte:head><title>Profile · The Block</title></svelte:head>
+<svelte:head><title>Profile · {SITE_NAME}</title></svelte:head>
 
 <h1 class="text-2xl font-semibold tracking-tight">Your profile</h1>
 

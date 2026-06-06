@@ -1,16 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { ActionData } from './$types';
+	import { SITE_NAME, SITE_EMOJI } from '$lib/config';
 
 	let { form }: { form: ActionData } = $props();
 </script>
 
-<svelte:head><title>Sign in · The Block</title></svelte:head>
+<svelte:head><title>Sign in · {SITE_NAME}</title></svelte:head>
 
 <div class="flex min-h-screen items-center justify-center px-4">
 	<div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-		<div class="mb-2 text-4xl">🏡</div>
-		<h1 class="text-xl font-semibold text-stone-900">The Block</h1>
+		<div class="mb-2 text-4xl">{SITE_EMOJI}</div>
+		<h1 class="text-xl font-semibold text-stone-900">{SITE_NAME}</h1>
 		<p class="mt-2 text-sm text-stone-500">
 			A private space for our neighborhood. Sign in with the email or Google account you use for the
 			listserv.

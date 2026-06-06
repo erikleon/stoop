@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fmtDate, threadHref } from '$lib/format';
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 
 	function pageUrl(p: number): string {
@@ -13,7 +14,7 @@
 	}
 </script>
 
-<svelte:head><title>Archive · The Block</title></svelte:head>
+<svelte:head><title>Archive · {SITE_NAME}</title></svelte:head>
 
 <h1 class="text-2xl font-semibold tracking-tight">Listserv archive</h1>
 <p class="mt-1 text-sm text-stone-500">Search the full history of the neighborhood Google Group.</p>

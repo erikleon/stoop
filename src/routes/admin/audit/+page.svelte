@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { fmtDateTime } from '$lib/format';
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Audit log · The Block</title></svelte:head>
+<svelte:head><title>Audit log · {SITE_NAME}</title></svelte:head>
 
 <div class="flex items-center gap-3">
 	<a href="/admin" class="text-sm text-stone-500 hover:text-stone-900">← Admin</a>

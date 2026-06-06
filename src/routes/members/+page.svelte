@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 	const roleLabel: Record<string, string> = { admin: 'Admin', host: 'Host', user: '' };
 </script>
 
-<svelte:head><title>Members · The Block</title></svelte:head>
+<svelte:head><title>Members · {SITE_NAME}</title></svelte:head>
 
 <h1 class="text-2xl font-semibold tracking-tight">Members</h1>
 <p class="mt-1 text-sm text-stone-500">{data.members.length} neighbors on the block.</p>

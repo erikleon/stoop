@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { fmtDate } from '$lib/format';
 	import type { Role } from '$lib/types';
+	import { SITE_NAME } from '$lib/config';
 
 	let { data, form } = $props();
 
@@ -13,7 +14,7 @@
 	};
 </script>
 
-<svelte:head><title>Admin · The Block</title></svelte:head>
+<svelte:head><title>Admin · {SITE_NAME}</title></svelte:head>
 
 <div class="flex items-center justify-between">
 	<h1 class="text-2xl font-semibold tracking-tight">Admin</h1>

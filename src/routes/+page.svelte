@@ -1,12 +1,13 @@
 <script lang="ts">
 	import EventCard from '$lib/components/EventCard.svelte';
 	import { fmtDate, threadHref } from '$lib/format';
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Home · The Block</title></svelte:head>
+<svelte:head><title>Home · {SITE_NAME}</title></svelte:head>
 
-<h1 class="text-2xl font-semibold tracking-tight">The Block</h1>
+<h1 class="text-2xl font-semibold tracking-tight">{SITE_NAME}</h1>
 <p class="mt-1 text-stone-500">What's happening on our street.</p>
 
 <section class="mt-8">

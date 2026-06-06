@@ -1,9 +1,10 @@
 <script lang="ts">
 	import EventCard from '$lib/components/EventCard.svelte';
+	import { SITE_NAME } from '$lib/config';
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Events · The Block</title></svelte:head>
+<svelte:head><title>Events · {SITE_NAME}</title></svelte:head>
 
 <div class="flex items-center justify-between">
 	<h1 class="text-2xl font-semibold tracking-tight">Events</h1>

@@ -4,6 +4,8 @@
 // In local dev without a RESEND_API_KEY we log the link to the server console
 // instead of sending, so the flow is testable end-to-end with no setup.
 
+import { SITE_NAME } from '$lib/config';
+
 interface MailEnv {
 	RESEND_API_KEY?: string;
 	MAIL_FROM?: string;
@@ -23,15 +25,15 @@ function escapeHtml(s: string): string {
  * the address is a member, so this leaks no membership info).
  */
 export async function sendLoginLink(env: MailEnv, to: string, url: string): Promise<void> {
-	const subject = 'Your sign-in link for The Block';
+	const subject = `Your sign-in link for ${SITE_NAME}`;
 	const text =
-		`Sign in to The Block by opening this link:\n\n${url}\n\n` +
+		`Sign in to ${SITE_NAME} by opening this link:\n\n${url}\n\n` +
 		`It expires in 15 minutes and can be used once. ` +
 		`If you didn't request this, you can ignore this email.`;
 	const safeUrl = escapeHtml(url);
 	const html =
 		`<div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;color:#1c1917">` +
-		`<h2 style="font-size:18px">Sign in to The Block</h2>` +
+		`<h2 style="font-size:18px">Sign in to ${SITE_NAME}</h2>` +
 		`<p>Click the button below to sign in. This link expires in 15 minutes and can be used once.</p>` +
 		`<p><a href="${safeUrl}" style="display:inline-block;background:#1c1917;color:#fff;` +
 		`padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Sign in</a></p>` +

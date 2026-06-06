@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { fmtDateTime } from '$lib/format';
+	import { SITE_NAME } from '$lib/config';
 	let { data, form } = $props();
 
 	let ev = $derived(data.event);
@@ -12,7 +13,7 @@
 	];
 </script>
 
-<svelte:head><title>{ev.title} · The Block</title></svelte:head>
+<svelte:head><title>{ev.title} · {SITE_NAME}</title></svelte:head>
 
 <a href="/events" class="text-sm text-stone-500 hover:text-stone-900">← Events</a>
 

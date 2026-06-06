@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import { hasRole } from '$lib/types';
+	import { SITE_NAME, SITE_EMOJI } from '$lib/config';
 
 	let { data, children } = $props();
 	let user = $derived(data.user);
@@ -19,7 +20,7 @@
 	<div class="min-h-screen">
 		<header class="border-b border-stone-200 bg-white">
 			<div class="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
-				<a href="/" class="font-semibold tracking-tight text-stone-900">🏡 The Block</a>
+				<a href="/" class="font-semibold tracking-tight text-stone-900">{SITE_EMOJI} {SITE_NAME}</a>
 				<nav class="flex flex-1 items-center gap-1 text-sm">
 					{#each nav as item (item.href)}
 						<a
