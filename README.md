@@ -14,6 +14,8 @@ tiers, so the only recurring cost is a domain (~$10/yr, needed for email ingest)
 > Group address, domain, and sign-in email in one pass. Everything else is the
 > one-time setup below.
 
+![The dashboard: upcoming events and recent activity from the listserv](docs/screenshots/home.png)
+
 ## Stack
 
 - **SvelteKit** on **Cloudflare Pages** (app + server)
@@ -47,6 +49,15 @@ Roles (hierarchy: admin ⊇ host ⊇ user):
 | user  | view events, RSVP, search/read the archive                           |
 | host  | + create/edit/cancel their own events                                |
 | admin | + approve/suspend members, set roles, delete any event, redact archive messages, view audit log |
+
+## Screenshots
+
+|  |  |
+| :--: | :--: |
+| **Sign in** — Google or a one-time email link, no password | **Searchable archive** of the whole listserv, with highlights |
+| ![Sign-in screen with Google and email magic-link options](docs/screenshots/login.png) | ![Full-text archive search with highlighted matches](docs/screenshots/archive.png) |
+| **Event pages** with RSVPs and a live headcount | **Admin** — approvals, role management, audit log |
+| ![Event page showing RSVP buttons and who's going](docs/screenshots/event-detail.png) | ![Admin panel listing members with role and suspend controls](docs/screenshots/admin.png) |
 
 ---
 
