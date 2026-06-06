@@ -1,12 +1,18 @@
-# The Block — neighborhood website
+# The Block — a website for your neighborhood
 
-A small, private website for a residential block: sign in (Google **or** an
-emailed magic link), gated by admin approval, with **event pages** (block parties
-& organizing) and a **searchable archive** of the neighborhood Google Group —
-both the historical backlog and new posts going forward.
+An open, MIT-licensed template for a small, private block/neighborhood website.
+Clone it, run `npm run setup`, and you get: sign in (Google **or** an emailed
+magic link), gated by admin approval, with **event pages** (block parties &
+organizing) and a **searchable archive** of your Google Group — both the
+historical backlog and new posts going forward.
 
 Built to be cheap and simple to run: it fits entirely within Cloudflare's free
 tiers, so the only recurring cost is a domain (~$10/yr, needed for email ingest).
+
+> **Using this for your own block?** Click **"Use this template"** on GitHub (or
+> fork), then `npm install && npm run setup` to personalize the site name, Google
+> Group address, domain, and sign-in email in one pass. Everything else is the
+> one-time setup below.
 
 ## Stack
 
@@ -50,11 +56,14 @@ Roles (hierarchy: admin ⊇ host ⊇ user):
 - A Cloudflare account, with your **domain added to Cloudflare** (needed for
   Email Routing). Buying through Cloudflare Registrar is cheapest.
 - A Google account that is an **owner/manager** of the Google Group.
-- `npm install`
+- `npm install`, then **`npm run setup`** — an interactive prompt that personalizes
+  the site name, group address, origin, and `MAIL_FROM` (and optionally renames the
+  Cloudflare resources) across the config files for you. You can also edit
+  `src/lib/config.ts` and `wrangler.jsonc` by hand instead.
 
 ### 1. Create the database
 ```bash
-npx wrangler d1 create block-site-db
+npx wrangler d1 create block-site-db    # or your renamed DB, if you ran setup
 ```
 Copy the printed `database_id` into **both**:
 - `wrangler.jsonc` → `d1_databases[0].database_id`
@@ -138,7 +147,8 @@ cp .dev.vars.example .dev.vars     # fill in AUTH_* + BOOTSTRAP_ADMINS
 npm run db:migrate:local           # set up the local SQLite
 npm run dev                        # http://localhost:5173
 ```
-Optionally load sample data: `node scripts/import-mbox.mjs data/sample.mbox --seed-members --apply local`.
+Optionally load the bundled sample archive (fake data, safe to commit/ship):
+`node scripts/import-mbox.mjs fixtures/sample.mbox --seed-members --apply local`.
 
 ## Useful commands
 | Command | Does |
@@ -168,13 +178,21 @@ Optionally load sample data: `node scripts/import-mbox.mjs data/sample.mbox --se
 ## Project structure
 ```
 migrations/           D1 schema
+fixtures/sample.mbox  small synthetic archive for local dev (fake data)
 shared/               framework-agnostic email parse/threading + HTML sanitize
   email.js            parseMessage(), insertMessage() — used by import + ingest
   sanitize.js         sanitizeHtml(), htmlToText()
-scripts/import-mbox.mjs   Takeout .mbox → D1
+scripts/
+  import-mbox.mjs     Takeout .mbox → D1
+  setup.mjs           interactive personalization (npm run setup)
 workers/email-ingest/     standalone Email Worker (separate from the app)
 src/
   hooks.server.ts     auth + approval gate on every request
-  lib/server/         auth, db, events, markdown helpers
+  lib/config.ts       site name / emoji — the one place branding lives
+  lib/server/         auth, db, events, mail, markdown helpers
   routes/             login, pending, events, archive, members, admin, profile
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Fork it, run it for your block, make it yours.
