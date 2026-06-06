@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import type { ActionData } from './$types';
+
+	let { form }: { form: ActionData } = $props();
 </script>
 
 <svelte:head><title>Sign in · The Block</title></svelte:head>
@@ -9,25 +12,64 @@
 		<div class="mb-2 text-4xl">🏡</div>
 		<h1 class="text-xl font-semibold text-stone-900">The Block</h1>
 		<p class="mt-2 text-sm text-stone-500">
-			A private space for our neighborhood. Sign in with the Google account you use for the
+			A private space for our neighborhood. Sign in with the email or Google account you use for the
 			listserv.
 		</p>
-		<form method="POST" use:enhance class="mt-6">
-			<input type="hidden" name="providerId" value="google" />
-			<button
-				class="flex w-full items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2.5 font-medium text-stone-700 transition hover:bg-stone-50"
-			>
-				<svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-					<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
-					<path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
-					<path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/>
-					<path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
-				</svg>
-				Sign in with Google
-			</button>
-		</form>
+
+		{#if form?.sent}
+			<div class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+				If <span class="font-medium">{form.email}</span> is set up for the listserv, a sign-in link is
+				on its way. Check your inbox — the link expires in 15 minutes.
+			</div>
+		{:else}
+			<!-- Google -->
+			<form method="POST" action="?/google" use:enhance class="mt-6">
+				<input type="hidden" name="providerId" value="google" />
+				<button
+					class="flex w-full items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2.5 font-medium text-stone-700 transition hover:bg-stone-50"
+				>
+					<svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+						<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
+						<path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
+						<path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/>
+						<path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
+					</svg>
+					Sign in with Google
+				</button>
+			</form>
+
+			<div class="my-5 flex items-center gap-3 text-xs text-stone-400">
+				<span class="h-px flex-1 bg-stone-200"></span>
+				or
+				<span class="h-px flex-1 bg-stone-200"></span>
+			</div>
+
+			<!-- Email magic link -->
+			<form method="POST" action="?/link" use:enhance class="space-y-3 text-left">
+				<label for="email" class="block text-sm font-medium text-stone-700">Email address</label>
+				<input
+					id="email"
+					name="email"
+					type="email"
+					required
+					autocomplete="email"
+					placeholder="you@example.com"
+					value={form?.email ?? ''}
+					class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-stone-900 outline-none focus:border-stone-400 focus:ring-2 focus:ring-stone-200"
+				/>
+				{#if form?.error}
+					<p class="text-sm text-red-600">{form.error}</p>
+				{/if}
+				<button
+					class="w-full rounded-lg bg-stone-900 px-4 py-2.5 font-medium text-white transition hover:bg-stone-800"
+				>
+					Email me a sign-in link
+				</button>
+			</form>
+		{/if}
+
 		<p class="mt-4 text-xs text-stone-400">
-			New here? After signing in, an admin will approve your access.
+			New here? After you sign in, an admin will approve your access.
 		</p>
 	</div>
 </div>
